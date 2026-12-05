@@ -4,7 +4,7 @@ from mhrise_save_bridge import citrus, container, stream
 from mhrise_save_bridge.constants import BLOCK_DATA
 from mhrise_save_bridge.murmur import murmur3_32, name_hash
 
-from tests.fixtures import FAKE_STEAM_ID64, FAST_CURVE, scalar, text
+from tests.switch_fixtures import FAKE_STEAM_ID64, FAST_CURVE, scalar, text
 
 
 def test_murmur_reference_vectors():
@@ -259,7 +259,7 @@ def test_pc_container_header_and_checksums():
 
 
 def test_pc_needs_steam_id_and_switch_does_not(tmp_path):
-    from tests.fixtures import make_pc_dir, make_switch_dir
+    from tests.switch_fixtures import make_pc_dir, make_switch_dir
 
     pc = (make_pc_dir(directory = tmp_path / "pc") / "data00-1.bin").read_bytes()
     with pytest.raises(container.ContainerError):

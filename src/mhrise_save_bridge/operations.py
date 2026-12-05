@@ -8,7 +8,7 @@ import secrets
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from mhrise_save_bridge import container, slots, stream
+from mhrise_save_bridge import container, safety, slots, stream
 from mhrise_save_bridge.constants import (
     MAX_SLOTS,
     PC_STREAM_ORIGIN,
@@ -59,28 +59,56 @@ def _existing_slots(save_dir):
 
 
 # ---- inspect
-def inspect(directory, steam_id64):
-    """Rows describing a save folder (Switch or PC)."""
+def list_slots(directory, steam_id64):
+    """(kind, [(number, SlotInfo, has_slot_file)]) of a save folder; slots are None for an undecryptable PC folder."""
     directory = Path(directory)
-    rows = []
     system_path = directory / SYSTEM_FILE
     if not system_path.is_file():
         raise OperationError(f"no {SYSTEM_FILE} in {directory}")
     kind = container.kind_of(data = system_path.read_bytes())
-    rows.append(f"platform: {kind}  ({len(list(directory.glob('SS*_*.bin')))} album files)")
     if kind == "pc" and steam_id64 is None:
-        rows.append("PC saves are encrypted: pass --steamid64 (or point at the userdata folder).")
-        return rows
+        return kind, None
     _, system = _load(
         directory = directory,
         name = SYSTEM_FILE,
         steam_id64 = steam_id64,
     )
+    found = []
     for number, info in enumerate(slots.summaries(system_entries = system), start = 1):
+        found.append((number, info, (directory / slot_file(slot = number)).is_file()))
+    return kind, found
+
+
+def inspect(directory, steam_id64):
+    """Rows describing a save folder (Switch or PC)."""
+    directory = Path(directory)
+    kind, found = list_slots(
+        directory = directory,
+        steam_id64 = steam_id64,
+    )
+    rows = [f"platform: {kind}  ({len(list(directory.glob('SS*_*.bin')))} album files)"]
+    if found is None:
+        rows.append("PC saves are encrypted: pass --steamid64 (or point at the userdata folder).")
+        return rows
+    for number, info, has_file in found:
         state = f"{info.name!r}  HR {info.hunter_rank}  MR {info.master_rank}" if info.used else "(empty)"
-        have = "file present" if (directory / slot_file(slot = number)).is_file() else "no slot file"
+        have = "file present" if has_file else "no slot file"
         rows.append(f"slot {number}: {state}  [{have}]")
     return rows
+
+
+def install_plan(plan, save_dir, skip_process_check = False):
+    """Write a plan into the Steam save folder: refuse while Steam/the game runs, back up the whole folder, write atomically. Returns the backup folder."""
+    save_dir = Path(save_dir)
+    if not skip_process_check:
+        safety.refuse_if_running()
+    backup = safety.make_backup(save_dir = save_dir)
+    for name, data in plan.files.items():
+        safety.write_atomic(
+            path = save_dir / name,
+            data = data,
+        )
+    return backup
 
 
 # ---- convert

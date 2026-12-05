@@ -92,7 +92,9 @@ def find_save_dir():
     """The Rise save folder when there is exactly one Steam account with a save."""
     found = []
     for root in steam_roots():
-        found.extend(save_dirs(root = root))
+        for path in save_dirs(root = root):
+            if path.resolve() not in [other.resolve() for other in found]:  # ~/.steam/steam and ~/.local/share/Steam are one folder
+                found.append(path)
     if not found:
         raise SteamError("could not find your Steam save folder: pass --steam-dir")
     if len(found) > 1:
