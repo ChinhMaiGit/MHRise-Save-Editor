@@ -182,6 +182,7 @@ def test_build_cache_needs_the_unpacker(tmp_path):
         build.game_paks(empty)
 
 
+@pytest.mark.skipif(os.name == "nt", reason = "the fake unpacker is a POSIX shell script")
 def test_build_cache_end_to_end_with_a_fake_unpacker(tmp_path, monkeypatch):
     """The CLI flow: find paks, call the unpacker with only the listed paths, write names.json; the game folder is only read."""
     pytest.importorskip("PIL")
