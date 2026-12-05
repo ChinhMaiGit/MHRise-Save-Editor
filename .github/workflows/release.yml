@@ -17,7 +17,7 @@ jobs:
       - run: uv sync
       - run: uv run pytest -q
       - name: Build the one-file exe
-        run: uv run pyinstaller --onefile --name mhrise-save-bridge packaging/entry.py --paths src
+        run: uv run pyinstaller --onefile --name mhrise-save-bridge packaging/entry.py --paths src --collect-data mhrise_save_bridge
       - name: Smoke test the exe
         run: ./dist/mhrise-save-bridge.exe convert --help
       - uses: actions/upload-artifact@v4

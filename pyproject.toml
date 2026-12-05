@@ -1,18 +1,26 @@
 [project]
 name = "mhrise-save-bridge"
-version = "0.1.0"
-description = "Monster Hunter Rise: bring a Nintendo Switch save to the Steam (PC) version"
+version = "0.2.0"
+description = "Monster Hunter Rise saves: Switch to Steam (PC) transfer and a PC save editor (CLI and window)"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.10"
 dependencies = ["pycryptodome>=3.20"]
 
+[project.optional-dependencies]
+gui = ["PySide6>=6.6", "Pillow>=10"]
+icons = ["Pillow>=10"]
+
 [project.scripts]
 mhrise-save-bridge = "mhrise_save_bridge.cli:main"
+mhrise-save-editor = "mhrise_save_bridge.cli:main"
+
+[project.gui-scripts]
+mhrise-save-bridge-gui = "mhrise_save_bridge.gui:main"
 
 [dependency-groups]
-dev = ["pytest>=8", "pyinstaller>=6"]
+dev = ["pytest>=8", "pyinstaller>=6", "Pillow>=10"]
 
 [build-system]
 requires = ["hatchling"]

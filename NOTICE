@@ -7,11 +7,36 @@ This project builds on public work by others. Their licence terms apply to the p
    - src/mhrise_save_bridge/_curves.py: the 128 elliptic-curve presets, generated from src/crypto/citrus.rs.
    - src/mhrise_save_bridge/citrus.py and stream.py: Python re-implementations of that project's Citrus cipher
      (crypto/citrus.rs) and class-stream reader/writer (payload.rs).
+   - src/mhrise_save_bridge/data/item_names.json: copy of its assets/mhrise/item_names.json (item enum name -> id).
    Its licence text follows.
 
-2. jinghaihan/mhrise-save-converter  (MIT)  and  kvasszn/ree-save-editor  (MIT)
-   Credited as upstream of ChevalGrand's editor, which names them as its sources. No code from these two
-   projects was read or copied by this one.
+2. alphazolam/RE_RSZ  (MIT)  https://github.com/alphazolam/RE_RSZ
+   - src/mhrise_save_bridge/data/names.json: class/field name dictionary (hash -> name, type), reduced from
+     its rszmhrise.json to the classes found in Rise save files. Names are matched by murmur3 hash.
+   - src/mhrise_save_bridge/data/rsz_layouts.json: field layouts (name, type, size, alignment) of the 40 game data
+     classes the cache builder reads, reduced from the same file. Class structure only, no game content.
+
+3. jinghaihan/mhrise-save-converter  (MIT) is credited as upstream by ChevalGrand's editor. No code or data of it
+   is used here, and no code or data of any other save editor beyond the files listed above.
+
+4. Community sheet "Sunbreak Armor & Decoration Translation", tab "Max Level Charms" (source: Dltnor; sheet by
+   Cookbook, Diammentrodon, Mopop & Mathalos Discord Server; no licence stated)
+   - src/mhrise_save_bridge/data/charm_rules.json: skill ids, grades, level caps and slot caps (facts, no names),
+     re-typed into our own table. Only the fallback for charms when no game cache exists; with a cache the rules are
+     read from the user's own game (docs/melding-tables.md). If the sheet's authors object, the file can be removed:
+     charm creation then needs the cache.
+   The Charm Editor mod (Fexty12573/mhr-charm-item-editor, no licence file) was read for field names and behaviour only;
+   no code or data of it is used.
+
+5. src/mhrise_save_bridge/data/pak_paths.list: the paths (no content) of the ~75 game files the cache builder unpacks.
+   The id-to-text rules (gamedata/rules.py, gamedata/derive.py) are derived from the game's own tables when the cache
+   is built: the numbering of decorations and skills is read from the tables, not typed in.
+
+Run-time tools that are not part of this repository: ree-pak-cli (eigeen/ree-pak-rs, MIT), supplied by the user for
+`build-cache`; PySide6 (Qt for Python, under its own licence) for the window, installed by the user (`pip install ".[gui]"`); Pillow for icons.
+The Windows exe bundles Python and pycryptodome (BSD-2 / public domain parts).
+
+Capcom game data (names, icons, tables) is never included: it is read from the user's own installation into a local cache.
 
 Not affiliated with or endorsed by Capcom, Nintendo or Valve. Monster Hunter Rise is a trademark of Capcom.
 

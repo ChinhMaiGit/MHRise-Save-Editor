@@ -94,3 +94,19 @@ Padding in the game's files is uninitialised memory; this tool writes zeros.
 ## Not handled
 
 Album photos (`SS1_*`: PC adds 12 header bytes with the account id), Steam Cloud, other Switch-only unlock flags.
+
+
+## What the editor relies on
+
+Summary of what the editor relies on (the sections above hold the details).
+
+- File = `DSSS` header (flags 0x04 = Citrus) | blocks of 0x40240 | 0x1000 tail | u64 length | u32 murmur3 outer hash.
+- Block = key/iv + 0x200 ECC-wrapped keys + 0x40000 data + SHA3-256; the key comes from the SteamID64.
+- Payload = RE Engine class stream: `class {field_count, class_hash, fields{hash, type, value}}`. Hashes are
+  murmur3_32 (seed 0xffffffff) of the class/field names. The encoder writes padding bytes as zero (the game
+  leaves them uninitialised); every value, field list and array length is preserved.
+- No checksum inside the payload.
+- Fixed sizes: ItemBox 1800, EquipBox 5000, DecoBox 300. Slot label is zero-based, slot blob one-based.
+- Duplicated values: Hunter Rank / Master Rank / zenny / name / play time live in ProgressSaveData, GuildCard
+  (MyData + EquipStatusParam + arena records), `data00-1` LoadInfo and the telemetry snapshot. The game rewrites
+  stale copies on the next save; the editor writes all of them (see `targets.py`).

@@ -5,7 +5,7 @@ import sys
 
 from pathlib import Path
 
-from mhrise_save_bridge import __version__, operations, safety, steam
+from mhrise_save_bridge import __version__, edit, editor_cli, ops, operations, safety, steam, tree
 from mhrise_save_bridge.constants import TRANSFER_GROUPS
 from mhrise_save_bridge.citrus import CitrusError
 from mhrise_save_bridge.container import ContainerError
@@ -18,6 +18,10 @@ KNOWN_ERRORS = (
     ContainerError,
     CitrusError,
     StreamError,
+    editor_cli.CliError,
+    ops.OpsError,
+    edit.EditError,
+    tree.TreeError,
     OSError,
     ValueError,
     EOFError,
@@ -32,6 +36,8 @@ def add_steam_arguments(parser):
     )
     parser.add_argument(
         "--steamid64",
+        "--steam-id",
+        dest = "steamid64",
         help = "your SteamID64 (or the number in the userdata folder name); derived from --steam-dir if omitted",
     )
 
@@ -62,7 +68,16 @@ def add_write_arguments(parser):
 def build_parser():
     parser = argparse.ArgumentParser(
         prog = "mhrise-save-bridge",
-        description = "Monster Hunter Rise: bring a Nintendo Switch save to the Steam (PC) version.",
+        description = (
+            "Monster Hunter Rise saves: bring a Nintendo Switch character to the Steam (PC) version (convert / transfer), "
+            "and edit PC saves (dump, items, decos, equip, augment, talismans, set, ...)."
+        ),
+    )
+    parser.add_argument(
+        "--steam-id",
+        "--steamid64",
+        dest = "steam_id",
+        help = "for the editor commands: SteamID64 or account id (default: env MHRISE_STEAM_ID, else read from the userdata/<id>/ folder name)",
     )
     parser.add_argument(
         "--version",
@@ -82,6 +97,8 @@ def build_parser():
     )
     inspect_cmd.add_argument(
         "--steamid64",
+        "--steam-id",
+        dest = "steamid64",
         help = "needed for PC saves outside a userdata folder",
     )
 
@@ -121,25 +138,53 @@ def build_parser():
 
     transfer_cmd = commands.add_parser(
         "transfer",
-        help = "copy item box / equipment etc. between two PC slots",
-        description = "Copy parts of one PC character to another. Dry-run unless --apply or --output-dir.",
+        help = "Switch dump -> PC slot (--switch-dir), or copy item box / equipment etc. between two PC slots (--from-slot/--to-slot)",
+        description = (
+            "Two forms. With --switch-dir: bring a Switch character into a PC slot (same as 'convert'). "
+            "With --from-slot and --to-slot: copy parts of one PC character to another. Dry-run unless --apply or --output-dir."
+        ),
+    )
+    transfer_cmd.add_argument(
+        "--switch-dir",
+        type = Path,
+        help = "folder with the Switch save files (Switch -> PC form)",
+    )
+    transfer_cmd.add_argument(
+        "--switch-slot",
+        type = int,
+        default = 1,
+        help = "Switch character slot (default 1)",
+    )
+    transfer_cmd.add_argument(
+        "--slot",
+        type = int,
+        help = "PC slot to fill in the Switch -> PC form (default: first free)",
+    )
+    transfer_cmd.add_argument(
+        "--force",
+        action = "store_true",
+        help = "allow overwriting a used PC slot (Switch -> PC form)",
+    )
+    transfer_cmd.add_argument(
+        "--guid",
+        help = argparse.SUPPRESS,
     )
     transfer_cmd.add_argument(
         "--from-slot",
         type = int,
-        required = True,
+        help = "PC slot to copy from (slot -> slot form)",
     )
     transfer_cmd.add_argument(
         "--to-slot",
         type = int,
-        required = True,
+        help = "PC slot to copy to (slot -> slot form)",
     )
     transfer_cmd.add_argument(
         "--what",
         nargs = "+",
         default = ["item-box"],
         choices = sorted(TRANSFER_GROUPS),
-        help = "parts to copy (default: item-box)",
+        help = "parts to copy in the slot -> slot form (default: item-box)",
     )
     add_steam_arguments(parser = transfer_cmd)
     add_write_arguments(parser = transfer_cmd)
@@ -147,14 +192,35 @@ def build_parser():
         "guide",
         help = "step-by-step questions (also what a double-click on the .exe runs)",
     )
+    gui_cmd = commands.add_parser(
+        "gui",
+        help = "open the window (Transfer tab and the editor; needs PySide6)",
+    )
+    gui_cmd.add_argument(
+        "directory",
+        nargs = "?",
+        help = "folder to edit (a COPY of your saves)",
+    )
+    gui_cmd.add_argument(
+        "--slot",
+        type = int,
+        default = 1,
+    )
+    gui_cmd.add_argument(
+        "--transfer",
+        action = "store_true",
+        help = "open only the Switch -> PC transfer window",
+    )
+    editor_cli.add_commands(sub = commands)
     return parser
 
 
 def resolve_steam(args):
     """(save_dir, steam_id64) from the arguments, the Steam install and the folder name."""
     save_dir = steam.normalize_save_dir(path = args.steam_dir) if args.steam_dir else steam.find_save_dir()
-    if args.steamid64:
-        steam_id64 = steam.parse_steam_id(text = args.steamid64)
+    explicit = args.steamid64 or getattr(args, "steam_id", None)
+    if explicit:
+        steam_id64 = steam.parse_steam_id(text = explicit)
     else:
         steam_id64 = steam.steam_id64_from_dir(save_dir = save_dir)
     if steam_id64 is None:
@@ -165,8 +231,9 @@ def resolve_steam(args):
 def run_inspect(args):
     directory = Path(args.directory)
     steam_id64 = None
-    if args.steamid64:
-        steam_id64 = steam.parse_steam_id(text = args.steamid64)
+    explicit = args.steamid64 or getattr(args, "steam_id", None)
+    if explicit:
+        steam_id64 = steam.parse_steam_id(text = explicit)
     else:
         steam_id64 = steam.steam_id64_from_dir(save_dir = directory)
     for row in operations.inspect(
@@ -200,13 +267,12 @@ def finish(plan, args, save_dir):
     if not args.skip_process_check:
         safety.refuse_if_running()
     safety.confirm_cloud_off(assume_yes = args.yes)
-    backup = safety.make_backup(save_dir = save_dir)
+    backup = operations.install_plan(
+        plan = plan,
+        save_dir = save_dir,
+        skip_process_check = True,
+    )
     print(f"backup of the save folder: {backup}")
-    for name, data in plan.files.items():
-        safety.write_atomic(
-            path = save_dir / name,
-            data = data,
-        )
     print("done. Start the game and check the slot before turning Steam Cloud back on.")
 
 
@@ -230,6 +296,13 @@ def run_convert(args):
 
 
 def run_transfer(args):
+    if args.switch_dir is not None:
+        if args.from_slot is not None or args.to_slot is not None:
+            raise operations.OperationError("use either --switch-dir (Switch -> PC) or --from-slot/--to-slot (PC slot -> PC slot), not both")
+        run_convert(args = args)
+        return
+    if args.from_slot is None or args.to_slot is None:
+        raise operations.OperationError("give --switch-dir <folder> (Switch -> PC) or --from-slot and --to-slot (PC slot -> PC slot)")
     save_dir, steam_id64 = resolve_steam(args = args)
     plan = operations.plan_transfer(
         pc_dir = save_dir,
@@ -243,6 +316,17 @@ def run_transfer(args):
         args = args,
         save_dir = save_dir,
     )
+
+
+def run_gui(args):
+    from mhrise_save_bridge import gui
+
+    argv = [args.directory, "--slot", str(args.slot)] if args.directory else []
+    if args.transfer:
+        argv.append("--transfer")
+    if args.steam_id:
+        argv += ["--steam-id", args.steam_id]
+    gui.main(argv = argv)
 
 
 def ask_path(question):
@@ -300,6 +384,8 @@ def main(argv = None):
         "inspect": run_inspect,
         "convert": run_convert,
         "transfer": run_transfer,
+        "gui": run_gui,
+        **editor_cli.COMMANDS,
     }
     try:
         handlers[args.command](args = args)

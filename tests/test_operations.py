@@ -3,7 +3,7 @@ import pytest
 from mhrise_save_bridge import cli, container, operations, safety, slots, steam, stream
 from mhrise_save_bridge.constants import CLASS_SUMMARY
 
-from tests.fixtures import (
+from tests.switch_fixtures import (
     EQUIP_BOX,
     FAKE_STEAM_ID64,
     ITEM_BOX,
@@ -316,3 +316,38 @@ def test_guide_installs_after_yes(tmp_path, dirs, monkeypatch, capsys):
     assert cli.main(argv = []) == 0
     assert (pc_dir / "data002Slot.bin").is_file()
     assert "Alice" in capsys.readouterr().out
+
+
+# ---- merged command line: transfer forms, steam-id spelling, editor commands next to the bridge ones
+def test_transfer_with_switch_dir_is_the_switch_to_pc_form(tmp_path, dirs, capsys):
+    out = tmp_path / "out"
+    code = cli.main(argv = [
+        "transfer",
+        "--switch-dir",
+        str(dirs[0]),
+        "--steam-dir",
+        str(dirs[1]),
+        "--steam-id",
+        str(FAKE_STEAM_ID64),
+        "--output-dir",
+        str(out),
+    ])
+    assert code == 0
+    assert (out / "data002Slot.bin").is_file()
+
+
+def test_transfer_needs_one_form_not_both_or_none(dirs, capsys):
+    base = ["transfer", "--steam-dir", str(dirs[1]), "--steamid64", str(FAKE_STEAM_ID64)]
+    assert cli.main(argv = base) == 1
+    assert "--switch-dir" in capsys.readouterr().err
+    assert cli.main(argv = base + ["--switch-dir", str(dirs[0]), "--from-slot", "1", "--to-slot", "2"]) == 1
+    assert "not both" in capsys.readouterr().err
+
+
+def test_editor_commands_live_in_the_same_program(tmp_path, dirs, capsys):
+    pc_dir = tmp_path / "pc-copy"
+    make_pc_dir(directory = pc_dir)
+    assert cli.main(argv = ["--steam-id", str(FAKE_STEAM_ID64), "verify", str(pc_dir), "--slot", "1"]) == 0
+    assert cli.main(argv = ["validate", str(pc_dir), "--steam-id", str(FAKE_STEAM_ID64)]) in (0, 1)
+    assert cli.main(argv = ["inspect", str(pc_dir), "--steam-id", str(FAKE_STEAM_ID64)]) == 0
+    assert "platform: pc" in capsys.readouterr().out
