@@ -1,0 +1,536 @@
+{
+ "_credit": "Derived from the community sheet 'Sunbreak Armor & Decoration Translation', tab 'Max Level Charms' (source: Dltnor; sheet by Cookbook, Diammentrodon, Mopop & Mathalos Discord Server). Facts only (skill ids, grades, level caps, slot caps), re-typed; no names, no licence stated. Only the offline fallback: with a game cache the rules come from the user's own Melding tables. See NOTICE and docs/charm-rules.md.",
+ "strict_rarity_codes": [
+  6
+ ],
+ "skills": {
+  "1": {
+   "grade": "A",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "2": {
+   "grade": "A",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "3": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "4": {
+   "grade": "A",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "5": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "6": {
+   "grade": "A",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "7": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "8": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "9": {
+   "grade": "A",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "10": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "11": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "12": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "13": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "14": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "15": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "16": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "17": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "18": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "19": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "20": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "21": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "22": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "23": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "24": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "25": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "26": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "27": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "28": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "30": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "31": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "32": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "33": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "34": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "35": {
+   "grade": "A",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "36": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "37": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "38": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "39": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "40": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "41": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "42": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "43": {
+   "grade": "C",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "44": {
+   "grade": "C",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "45": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "46": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "47": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "48": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "49": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "50": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "51": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "52": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "53": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "54": {
+   "grade": "B",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "55": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "56": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "57": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "58": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "59": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "60": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "61": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "62": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "63": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "64": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "65": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "66": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "67": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "68": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "69": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "70": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "71": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "72": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "73": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "74": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "75": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "76": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "77": {
+   "grade": "C",
+   "max_first": 2,
+   "max_second": 2
+  },
+  "78": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "79": {
+   "grade": "C",
+   "max_first": 4,
+   "max_second": 4
+  },
+  "80": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "81": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "84": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "85": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "86": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "87": {
+   "grade": "S",
+   "max_first": 2,
+   "max_second": 1
+  },
+  "88": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "89": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "90": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "91": {
+   "grade": "A",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "92": {
+   "grade": "C",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "93": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "94": {
+   "grade": "S",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "95": {
+   "grade": "C",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "96": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "97": {
+   "grade": "C",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "98": {
+   "grade": "C",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "99": {
+   "grade": "C",
+   "max_first": 1,
+   "max_second": 1
+  },
+  "104": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "105": {
+   "grade": "C",
+   "max_first": 3,
+   "max_second": 3
+  },
+  "106": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "107": {
+   "grade": "B",
+   "max_first": 3,
+   "max_second": 2
+  },
+  "108": {
+   "grade": "A",
+   "max_first": 2,
+   "max_second": 2
+  }
+ },
+ "slot_caps": {
+  "SS": "3-1-1",
+  "SA": "3-1-1",
+  "SB": "3-1-1",
+  "SC": "3-1-1",
+  "S": "3-1-1",
+  "AS": "3-1-1",
+  "AA": "3-1-1",
+  "AB": "3-1-1",
+  "AC": "3-1-1",
+  "A": "3-1-1",
+  "BS": "3-1-1",
+  "BA": "3-1-1",
+  "BB": "3-2-1",
+  "BC": "3-2-1",
+  "B": "3-2-1",
+  "CS": "3-1-1",
+  "CA": "3-1-1",
+  "CB": "3-2-1",
+  "CC": "3-2-1",
+  "C": "3-2-1"
+ },
+ "slot_size_max": 3
+}
