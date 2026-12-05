@@ -25,7 +25,7 @@ the save, shows every field by name, and writes it back with the correct contain
 | move a Switch character to PC from a terminal | `mhrise-save-bridge convert --switch-dir <folder>` (same as `transfer --switch-dir <folder>`) |
 | edit a PC save | `mhrise-save-bridge gui` (window) or the editor commands (`dump`, `set`, `items`, ...) |
 
-The program is called `mhrise-save-bridge` (the name of version 0.1.0, which only transferred). `mhrise-save-editor`
+This repository is called MHRise-Save-Editor (it was `mhrise-save-bridge`; old links redirect). The program, package and exe keep the name `mhrise-save-bridge` from version 0.1.0, which only transferred. `mhrise-save-editor`
 is an alias of the same program. Everything the 0.1.0 command line did still works the same way.
 
 ## Windows walkthrough: Switch -> PC (no technical knowledge needed)
