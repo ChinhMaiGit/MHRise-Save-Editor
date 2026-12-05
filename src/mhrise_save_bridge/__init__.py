@@ -1,3 +1,3 @@
 """Monster Hunter Rise save bridge: Nintendo Switch saves to the Steam (PC) version."""
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"

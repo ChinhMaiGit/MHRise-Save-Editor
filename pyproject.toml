@@ -1,6 +1,6 @@
 [project]
 name = "mhrise-save-bridge"
-version = "0.2.1"
+version = "0.2.2"
 description = "Monster Hunter Rise saves: Switch to Steam (PC) transfer and a PC save editor (CLI and window)"
 readme = "README.md"
 license = "MIT"
