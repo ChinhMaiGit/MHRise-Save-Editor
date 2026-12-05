@@ -185,5 +185,29 @@ second.setCurrentIndex(0)
 window.session.set_augment(index = 1, rows = dialog.rows())
 assert window.session.augment_state(index = 1)["rows"][0][0] == 76
 assert "augment rows" in window.session.augment_summary(index = 1)
+# delete-skill flow: the piece (capacity 10) is full of row 76; an extra skill row is over capacity until the lowering row names an own skill
+state = window.session.augment_state(index = 1)
+dialog = gui.AugmentDialog(window, state = state, rules = rules)
+ok = dialog.buttons.button(QDialogButtonBox.Ok)
+box1, box2 = dialog.row_boxes[1], dialog.row_boxes[2]
+box1[0].setCurrentIndex(box1[0].findData(145))
+box1[2].setCurrentIndex(box1[2].findData(6))
+assert not ok.isEnabled() and "NEGATIVE" in dialog.problem.text(), dialog.problem.text()
+lower = box2[0].findData(149)
+assert lower > 0 and "LOWER" in box2[0].itemText(lower) and "-10" in box2[0].itemText(lower)
+box2[0].setCurrentIndex(lower)
+assert [box2[2].itemData(i) for i in range(box2[2].count())] == [0, 5], "the lowering row offers the piece's own skills only"
+box2[2].setCurrentIndex(box2[2].findData(5))
+assert ok.isEnabled(), dialog.problem.text()
+window.session.set_augment(index = 1, rows = dialog.rows())
+assert (149, 0, 5) in window.session.augment_state(index = 1)["rows"]
+# plain removal of an augmented skill: entry back to (empty)
+state = window.session.augment_state(index = 1)
+dialog = gui.AugmentDialog(window, state = state, rules = rules)
+for k, (row_id, _, _) in enumerate(state["rows"]):
+    if row_id == 145:
+        dialog.row_boxes[k][0].setCurrentIndex(0)
+assert dialog.buttons.button(QDialogButtonBox.Ok).isEnabled(), dialog.problem.text()
+assert all(row[0] != 145 for row in dialog.rows())
 cache_module.use(None)
 print("GUI smoke OK")

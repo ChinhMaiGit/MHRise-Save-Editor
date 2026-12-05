@@ -147,6 +147,8 @@ class Augment:
             weight = self.lot(table, row_id)
             if weight == 0 and cost <= 0:
                 continue
+            if category == 20 and cost < 0 and not info[2]:
+                continue  # nothing to lower
             result.append({
                 "id": row_id,
                 "category": category,
@@ -158,6 +160,26 @@ class Augment:
                 "editable": category in ARMOR_EDITABLE,
             })
         return result
+
+    def freeing_rows(self, armor_id):
+        """{row id: cost} of the rows the piece's dropdown offers that GIVE capacity (negative cost).
+
+        Same filter as armor_options, and a skill-lowering row only counts when the piece has own skills to lower.
+        """
+        info = self.armor_info(armor_id)
+        if info is None:
+            return {}
+        return {
+            option["id"]: option["cost"]
+            for option in self.armor_options(armor_id)
+            if option["cost"] < 0 and option["editable"] and (option["category"] != 20 or info[2])
+        }
+
+    def _free_hint(self, armor_id):
+        rows = self.freeing_rows(armor_id)
+        if not rows:
+            return ""
+        return "; capacity is freed by rows with a NEGATIVE cost: " + ", ".join(f"{row_id} (cost {cost})" for row_id, cost in sorted(rows.items()))
 
     def check_armor(self, armor_id, rows):
         """rows: [(id, value_index, skill_id)]. Returns a Verdict."""
@@ -191,18 +213,22 @@ class Augment:
             lots = row["lots"]
             if not 0 <= value_index < len(lots) or lots[value_index] == 0:
                 verdict.errors.append(f"row {row_id}: value index {value_index} is not rollable (rollable: {[i for i, c in enumerate(lots) if c]})")
-            if category == 20:
+            if category == 20 and row["cost"] < 0:
+                # the skill-lowering row: takes one level off a skill the piece already has and gives capacity; it has no tier
+                if skill_id not in own_skills:
+                    verdict.errors.append(f"row {row_id}: a skill-lowering row must name one of this piece's own skills {sorted(own_skills)}, not {skill_id}")
+                else:
+                    verdict.warnings.append(f"row {row_id}: skill-lowering row (frees {-row['cost']}): not seen on any real piece, the game's exact rule for it is unverified")
+            elif category == 20:
                 cost = self.skill_cost(skill_id)
                 if cost is None:
                     verdict.errors.append(f"row {row_id}: skill {skill_id} is not in the armor skill augmentation list")
                 elif cost != row["level"]:
                     verdict.errors.append(f"row {row_id}: skill {skill_id} needs the level-{cost} row, not level {row['level']}")
-                if row["cost"] < 0 and skill_id not in own_skills:
-                    verdict.errors.append(f"row {row_id}: a skill-lowering row names skill {skill_id}, which this piece does not have (unverified rule)")
             elif skill_id:
                 verdict.errors.append(f"row {row_id}: a skill id belongs only to skill rows (category 20)")
         if total > capacity:
-            verdict.errors.append(f"capacity: entries cost {total}, this piece holds {capacity}")
+            verdict.errors.append(f"capacity: entries cost {total}, this piece holds {capacity}{self._free_hint(armor_id)}")
         elif rows and total < capacity:
             verdict.warnings.append(f"capacity: entries cost {total} of {capacity}; every real piece in the research was filled to exactly the capacity")
         return verdict

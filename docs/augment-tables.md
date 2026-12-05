@@ -30,7 +30,7 @@ not write them (diff after the in-game test shows if the game rewrites them).
 **custombuildupbaseuserdata** (1815 rows, key `(_TableNo 1..58, _Id)`): `_CategoryId, _Lv, _IconColor, _Cost (capacity cost, negative = gives capacity), _ValueTable[20]` (value per roll), `_LotTable[20]` (chance per value; `_ValueIndex` is legal only where lot > 0). T
 **custombuildupweptableuserdata** (312): `(_TableNo, _CategoryId) -> _IdTable[8]` = the ids (levels I..VIII) a category offers a weapon. T
 **custombuilduparmorlotuserdata** (508): `(_TableNo 1..13, _CategoryId, _Id) -> _LotNum` chance weight in the armor lottery. T
-**custombuildupequipskilldetailuserdata** (123): `_SkillId -> _Cost` = the tier of an armor skill augmentation; the base row used is the one of category 20 whose `_Lv` equals it (one skill row per tier; one extra row lowers a skill and gives capacity). R (6/6 skill rows)
+**custombuildupequipskilldetailuserdata** (123): `_SkillId -> _Cost` = the tier of an armor skill augmentation; the base row used is the one of category 20 whose `_Lv` equals it (one skill row per tier; one extra row (category 20, negative cost) lowers a skill and gives capacity). R (6/6 skill rows)
 **armorbasedata `_CustomTableNo` (1..13, 0 = not augmentable) + `_CustomCost` = capacity**. 715 armor pieces. T
 **weapon base data `_CustomTableNo` (1..58) + `_CustomCost`** (3 on every augmentable weapon). T
 custombuilduparmorcategorylotuserdata (13 rows `_LotNum[4]`, base pak only) = the 4 weights between lottery groups; not needed. custombuildupslotbonus (318) = Anomaly-slot unlock bonus per table/id; custombuilduparmor/weaponmaterial/open = material and money costs. None needed for legality.
@@ -50,7 +50,8 @@ Armor (the game has no names in the files read; meaning from the data + the smit
 | armor: non-skill rows carry `_SkillId` 0 | R |
 | armor: at most 7 entries; duplicates allowed (id 69 three times on a real piece) | R |
 | armor: row with lottery weight 0 | **mismatch with the lottery table**: real piece carries id 70 (weight 0 in every table, also in the base pak). Treated as legal with a warning when cost > 0 (a "filler"); weight 0 and cost <= 0 refused |
-| armor categories 15, 19 and the skill-lowering row (149) | U: not on any real piece; refused (unless `--allow-invalid`) |
+| armor categories 15, 19 | U: not on any real piece; refused (unless `--allow-invalid`) |
+| skill-lowering row (category 20, NEGATIVE cost, one row per table: id 149, level 10, cost -10, value -1) | U (writable with a warning): it has no tier (no skill's tier is 10, so the old "row level == skill tier" check could never pass: the dead end). Rule used: `_SkillId` = one of the piece's own base skills (`_SkillList`); gives 10 capacity. No real piece carries it (115 distinct slot files scanned), so the game's exact rule (levels left, which skills) is not proven |
 | weapon: id must be in `weptable[(weapon _CustomTableNo, category)]`; one row per category expected (warning) | T; R (1 weapon, categories 2, 3, 5) |
 | weapon: categories 1-5 writable; 6-9 refused | U for 6-9 |
 | weapon capacity = `_CustomCost` (3) + the value (1) of every unlocked Anomaly slot row (category 7, ids 49-55); unlocked ids = the entry `_CustomOpenIdArray` | R: the one real weapon has all 7 unlocked (3+7 = 10), entries cost exactly 10 |

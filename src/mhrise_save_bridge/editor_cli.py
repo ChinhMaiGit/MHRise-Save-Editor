@@ -604,7 +604,9 @@ def cmd_augment(args):
                 if option["category"] == 14:
                     label += f" ({augment.element_name(option['id'])})"
                 print(f"{option['id']}\t{label}\t{option['level']}\t{option['cost']}\t{option['values']}\t{option['lots']}\t{option['weight']}\t{'yes' if option['editable'] else 'no (unverified)'}")
-            print("# skill rows (category 20): write ROW@SKILLID with the row whose level equals the skill's tier; skills (id name tier):")
+            own = ", ".join(f"{sid} {names.skill(sid) or '?'}" for sid in a.armor_info(id_val)[2])
+            print(f"# a category-20 row with a NEGATIVE cost LOWERS one of this piece's own skills (frees capacity): ROW@SKILLID with one of: {own}")
+            print("# other skill rows (category 20): write ROW@SKILLID with the row whose level equals the skill's tier; skills (id name tier):")
             for skill_id, cost in sorted(a.skills().items()):
                 print(f"#   {skill_id}\t{names.skill(skill_id) or '?'}\ttier {cost}")
         else:

@@ -260,9 +260,14 @@ class AugmentDialog(QDialog):
         self.open_ids = state["open_ids"] if state["enabled"] else None
         self.options = {option["id"]: option for option in options}
         names = cache.current()
+        self.names = names
         layout = QVBoxLayout(self)
         if self.armor:
-            head = f"Armor augmentation: capacity {self.capacity}; the entries must cost at most that (real pieces are filled exactly)."
+            head = (
+                f"Armor augmentation: capacity {self.capacity}; the entries must cost at most that (real pieces are filled exactly). "
+                "To remove one of the piece's own skills, pick the 'Skill LOWER' entry (it frees capacity) and name the skill; "
+                "to remove an augmented skill, set its entry to (empty)."
+            )
         else:
             head = "Weapon augmentation: only rows already unlocked on this weapon are offered (unlocking stays a smithy job)."
         note = QLabel(head)
@@ -281,13 +286,11 @@ class AugmentDialog(QDialog):
                 label = rules.category_name(option["category"], self.armor)
                 if self.armor and option["category"] == 14:
                     label += f" ({augment.element_name(option['id'])})"
+                if option["cost"] < 0:
+                    label += " LOWER" if option["category"] == 20 else " (frees capacity)"
                 row_box.addItem(f"{label} lv{option['level']}  cost {option['cost']}  values {option['values']}", option["id"])
             value_box = QComboBox()
             skill_box = QComboBox()
-            skill_box.addItem("-", 0)
-            if self.armor:
-                for skill_id, tier in sorted(rules.skills().items(), key = lambda pair: names.skill(pair[0]) or str(pair[0])):
-                    skill_box.addItem(f"{names.skill(skill_id) or skill_id} (tier {tier})", skill_id)
             skill_box.setEnabled(False)
             line = QHBoxLayout()
             line.addWidget(row_box, 3)
@@ -354,11 +357,18 @@ class AugmentDialog(QDialog):
                     value_box.addItem(f"{value} ({chance}%)", index)
         value_box.blockSignals(False)
         is_skill = bool(option) and self.armor and option["category"] == 20
+        lowering = is_skill and option["cost"] < 0
+        skill_box.blockSignals(True)
+        skill_box.clear()
+        skill_box.addItem("-", 0)
+        if lowering:  # a skill-lowering row takes a level off one of the piece's own skills
+            for skill_id in self.rules.armor_info(self.state["id_val"])[2]:
+                skill_box.addItem(f"{self.names.skill(skill_id) or skill_id} (own skill, -1 level)", skill_id)
+        elif is_skill:
+            for skill_id, tier in sorted(self.rules.skills().items(), key = lambda pair: self.names.skill(pair[0]) or str(pair[0])):
+                skill_box.addItem(f"{self.names.skill(skill_id) or skill_id} (tier {tier})", skill_id)
         skill_box.setEnabled(is_skill)
-        if not is_skill:
-            skill_box.blockSignals(True)
-            skill_box.setCurrentIndex(0)
-            skill_box.blockSignals(False)
+        skill_box.blockSignals(False)
 
     def row_changed(self, k):
         self.fill_values(k)

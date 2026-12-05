@@ -78,6 +78,31 @@ def test_armor_skill_rows():
     assert not rules().check_armor(armor_id = ARMOR, rows = [(69, 0, 5)]).ok
 
 
+def test_skill_lowering_row_frees_capacity_on_an_own_skill():
+    # the piece (capacity 10) has own skill 5: full of 76 (cost 10), then +145@6 (cost 6) needs the lowering row (-10)
+    full = [(76, 0, 0), (145, 0, 6)]
+    refused = rules().check_armor(armor_id = ARMOR, rows = full)
+    assert not refused.ok and any("NEGATIVE cost" in error and "149" in error for error in refused.errors)  # message names the way out
+    verdict = rules().check_armor(armor_id = ARMOR, rows = full + [(149, 0, 5)])
+    assert verdict.ok and any("skill-lowering" in warning for warning in verdict.warnings)
+    assert not rules().check_armor(armor_id = ARMOR, rows = full + [(149, 0, 6)]).ok  # 6 is not an own skill
+    assert not rules().check_armor(armor_id = ARMOR, rows = full + [(149, 0, 0)]).ok  # must name a skill
+    assert rules().freeing_rows(ARMOR) == {59: -3, 149: -10}
+
+
+def test_remove_augmented_skill_row_is_plain_removal(folder):
+    slot = load(folder)
+    augment.set_rows(slot_file = slot, index = 1, rows = [(76, 1, 0), (145, 0, 6)], allow_invalid = True)
+    augment.set_rows(slot_file = slot, index = 1, rows = [(76, 1, 0)])
+    assert augment.read(slot_file = slot, index = 1)["rows"] == [(76, 1, 0)]
+
+
+def test_set_lowering_row_writes_the_skill(folder):
+    slot = load(folder)
+    augment.set_rows(slot_file = slot, index = 1, rows = [(76, 1, 0), (145, 0, 6), (149, 0, 5)])
+    assert sorted(augment.read(slot_file = slot, index = 1)["rows"]) == [(76, 1, 0), (145, 0, 6), (149, 0, 5)]
+
+
 def test_armor_unverified_category_and_weight_zero():
     assert not rules().check_armor(armor_id = ARMOR, rows = [(91, 0, 0)]).ok
     verdict = rules().check_armor(armor_id = ARMOR, rows = [(70, 0, 0)])
