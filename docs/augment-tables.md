@@ -44,16 +44,16 @@ Armor (the game has no names in the files read; meaning from the data + the smit
 | rule | backing |
 |---|---|
 | armor: `(armor `_CustomTableNo`, _Id)` must exist; categories 13/14/20 writable | T; 13, 14, 20 all on real gear |
-| armor: sum of `_Cost` of the entries <= the piece's `_CustomCost` | R: **5/5 real pieces are filled to EXACTLY the capacity (10)**; a smaller sum is only a warning |
+| armor: sum of `_Cost` of the entries <= the piece's `_CustomCost` | R: 5 of 6 real pieces are filled exactly (10), but a later game-made piece sits at -2 of 10, so a smaller sum is legal (no warning) |
 | armor: `_ValueIndex` where `_LotTable > 0` | T; real rows use indices 0/1 where lot 30/50/20 |
 | armor: skill row: `_SkillId` in equipskilldetail and its cost == the row `_Lv` | R 6/6 |
 | armor: non-skill rows carry `_SkillId` 0 | R |
 | armor: at most 7 entries; duplicates allowed (id 69 three times on a real piece) | R |
 | armor: row with lottery weight 0 | **mismatch with the lottery table**: real piece carries id 70 (weight 0 in every table, also in the base pak). Treated as legal with a warning when cost > 0 (a "filler"); weight 0 and cost <= 0 refused |
-| armor categories 15, 19 | U: not on any real piece; refused (unless `--allow-invalid`) |
-| skill-lowering row (category 20, NEGATIVE cost, one row per table: id 149, level 10, cost -10, value -1) | U (writable with a warning): it has no tier (no skill's tier is 10, so the old "row level == skill tier" check could never pass: the dead end). Rule used: `_SkillId` = one of the piece's own base skills (`_SkillList`); gives 10 capacity. No real piece carries it (115 distinct slot files scanned), so the game's exact rule (levels left, which skills) is not proven |
+| armor category 15 (slot swap, a 0-cost row per element block) | R: a game-made Risen Kaiser waist piece carries row 121 (2026-12-05); writable. Category 19 is still U: refused (unless `--allow-invalid`) |
+| skill-lowering row (category 20, NEGATIVE cost, one row per table: id 149, level 10, cost -10, value -1) | R (2026-12-05): a game-made Risen Kaiser waist piece carries row 149 with `_SkillId` = the lowered own skill (Ballistics) next to a skill row and the piece sits at -2 of 10 capacity, so under capacity is legal and the game does not fill it. It has no tier (no skill's tier is 10, so the old "row level == skill tier" check could never pass: the dead end). Rule used: `_SkillId` = one of the piece's own base skills (`_SkillList`); gives 10 capacity. No real piece carries it (115 distinct slot files scanned), so the game's exact rule (levels left, which skills) is not proven |
 | weapon: id must be in `weptable[(weapon _CustomTableNo, category)]`; one row per category expected (warning) | T; R (1 weapon, categories 2, 3, 5) |
-| weapon: categories 1-5 writable; 6-9 refused | U for 6-9 |
+| weapon: categories 1-6 writable; 7-9 refused | R for 6 (game-made lance with row 46, cost 4, value 1; the Rampage slot itself is stored elsewhere and not changed by the editor); U for 7-9 |
 | weapon capacity = `_CustomCost` (3) + the value (1) of every unlocked Anomaly slot row (category 7, ids 49-55); unlocked ids = the entry `_CustomOpenIdArray` | R: the one real weapon has all 7 unlocked (3+7 = 10), entries cost exactly 10 |
 | Rampage skill (slot 0) is one of the weapon's base `_HyakuryuSkillIdList` | R 8/8 real saved skills |
 | Rampage decoration: exists, weapon has a Rampage slot of level >= the deco `_SlotType` | R 5/5 universal decos |

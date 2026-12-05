@@ -61,9 +61,9 @@ def test_armor_capacity_is_enforced_and_negative_rows_give_capacity():
     assert rules().check_armor(armor_id = ARMOR, rows = [(59, 0, 0), (76, 0, 0), (73, 0, 0)]).ok
 
 
-def test_armor_under_capacity_only_warns():
+def test_armor_under_capacity_is_legal():
     verdict = rules().check_armor(armor_id = ARMOR, rows = [(69, 0, 0)])
-    assert verdict.ok and verdict.warnings
+    assert verdict.ok and not verdict.warnings  # a game-made piece sits at -2 of 10
 
 
 def test_armor_value_index_needs_a_chance():
@@ -84,7 +84,7 @@ def test_skill_lowering_row_frees_capacity_on_an_own_skill():
     refused = rules().check_armor(armor_id = ARMOR, rows = full)
     assert not refused.ok and any("NEGATIVE cost" in error and "149" in error for error in refused.errors)  # message names the way out
     verdict = rules().check_armor(armor_id = ARMOR, rows = full + [(149, 0, 5)])
-    assert verdict.ok and any("skill-lowering" in warning for warning in verdict.warnings)
+    assert verdict.ok
     assert not rules().check_armor(armor_id = ARMOR, rows = full + [(149, 0, 6)]).ok  # 6 is not an own skill
     assert not rules().check_armor(armor_id = ARMOR, rows = full + [(149, 0, 0)]).ok  # must name a skill
     assert rules().freeing_rows(ARMOR) == {59: -3, 149: -10}
@@ -104,7 +104,8 @@ def test_set_lowering_row_writes_the_skill(folder):
 
 
 def test_armor_unverified_category_and_weight_zero():
-    assert not rules().check_armor(armor_id = ARMOR, rows = [(91, 0, 0)]).ok
+    assert rules().check_armor(armor_id = ARMOR, rows = [(91, 0, 0)]).ok  # slot swap: seen on a game-made piece
+    assert not rules().check_armor(armor_id = ARMOR, rows = [(95, 0, 0)]).ok  # category 19: never seen
     verdict = rules().check_armor(armor_id = ARMOR, rows = [(70, 0, 0)])
     assert verdict.ok and any("weight 0" in warning for warning in verdict.warnings)
 

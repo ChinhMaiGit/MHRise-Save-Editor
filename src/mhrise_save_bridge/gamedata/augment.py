@@ -15,14 +15,14 @@ FORMAT = 1
 ARMOR_CATEGORIES = {
     13: "Defense",
     14: "Resistance",
-    15: "Slot swap (unverified)",
+    15: "Slot swap",
     19: "Slots (unverified)",
     20: "Skill",
 }
 ELEMENTS = ("Fire", "Water", "Ice", "Thunder", "Dragon")
 # categories whose rows are seen on real gear and whose meaning is decoded well enough to write
-ARMOR_EDITABLE = (13, 14, 20)
-WEAPON_EDITABLE = (1, 2, 3, 4, 5)
+ARMOR_EDITABLE = (13, 14, 15, 20)  # 15 = slot swap, seen on a game-made piece (2026-12-05)
+WEAPON_EDITABLE = (1, 2, 3, 4, 5, 6)  # 6 = Rampage slot upgrade: seen on a game-made lance (2026-12-05)
 MAX_ROWS = 7
 RAMPAGE_FREE = 0x100000  # _HyakuryuDecoId of "no Rampage decoration"
 
@@ -217,8 +217,6 @@ class Augment:
                 # the skill-lowering row: takes one level off a skill the piece already has and gives capacity; it has no tier
                 if skill_id not in own_skills:
                     verdict.errors.append(f"row {row_id}: a skill-lowering row must name one of this piece's own skills {sorted(own_skills)}, not {skill_id}")
-                else:
-                    verdict.warnings.append(f"row {row_id}: skill-lowering row (frees {-row['cost']}): not seen on any real piece, the game's exact rule for it is unverified")
             elif category == 20:
                 cost = self.skill_cost(skill_id)
                 if cost is None:
@@ -229,9 +227,7 @@ class Augment:
                 verdict.errors.append(f"row {row_id}: a skill id belongs only to skill rows (category 20)")
         if total > capacity:
             verdict.errors.append(f"capacity: entries cost {total}, this piece holds {capacity}{self._free_hint(armor_id)}")
-        elif rows and total < capacity:
-            verdict.warnings.append(f"capacity: entries cost {total} of {capacity}; every real piece in the research was filled to exactly the capacity")
-        return verdict
+        return verdict  # under capacity is fine: a game-made piece sits at -2 of 10
 
     # ---- weapons ----
 
