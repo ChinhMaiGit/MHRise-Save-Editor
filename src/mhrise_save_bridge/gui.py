@@ -834,9 +834,19 @@ class MainWindow(QMainWindow):
     def open_transfer(self):
         from mhrise_save_bridge.transfer_gui import TransferDialog
 
-        TransferDialog(parent = self).exec()
-        if self.session is not None:
-            self.refresh_all()
+        if self.session is not None and self.session.dirty:
+            QMessageBox.information(
+                self,
+                "Unsaved edits",
+                "Save or discard your staged edits first: a transfer changes the save files this window has open.",
+            )
+            return
+        dialog = TransferDialog(parent = self)
+        dialog.exec()
+        if self.session is not None and any(
+            Path(folder).resolve() == self.session.directory.resolve() for folder in dialog.installed
+        ):
+            self.load_slots(preferred = self.session.slot)
 
     # ---- jobs ----
 

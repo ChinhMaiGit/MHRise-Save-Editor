@@ -343,3 +343,17 @@ def test_equipment_icons_follow_box_entries_and_fall_back_without_a_cache(folder
     icons = s.equipment_icons()
     assert icons[used[0][0]][0].name == "equip_4.png" and icons[used[0][0]][1] == (9, 8, 7)
     assert set(icons) == {index for index, _ in used}
+
+
+def test_save_refuses_when_the_files_changed_on_disk_after_opening(folder):
+    s = open_session(folder = folder)
+    s.set_hunter(
+        name = "hr",
+        text = "300",
+    )
+    system_path = folder / "data00-1.bin"
+    original = system_path.read_bytes()
+    system_path.write_bytes(original + b"\x00")  # e.g. a transfer or the game wrote the file meanwhile
+    with pytest.raises(session.SessionError, match = "changed on disk"):
+        s.save()
+    assert system_path.read_bytes() == original + b"\x00"

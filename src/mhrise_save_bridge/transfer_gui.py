@@ -46,6 +46,7 @@ class TransferDialog(QDialog):
         self.next_job = 0
         self.plan = None
         self.plan_key = None
+        self.installed = []  # folders this window wrote into
 
         grid = QGridLayout()
         self.switch_edit = QLineEdit()
@@ -353,7 +354,10 @@ class TransferDialog(QDialog):
                     "Start the game and check the slot before turning Steam Cloud back on."
                 )
 
+        written_to = Path(test_folder) if test_folder else pc_dir
+
         def done(message):
+            self.installed.append(written_to)
             self.report.setPlainText(message)
             self.plan = None
             self.refresh_install()

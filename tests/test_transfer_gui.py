@@ -50,3 +50,42 @@ def test_transfer_window_preview_and_test_folder(tmp_path):
     assert any(path.name.endswith("Slot.bin") for path in out.iterdir())
     assert sorted(path.name for path in pc_dir.iterdir()) == before
     assert "Steam folder was not touched" in dialog.report.toPlainText()
+
+
+def test_window_reopens_after_a_transfer_into_its_folder_and_refuses_with_staged_edits(tmp_path, monkeypatch):
+    """The editor window must re-read a folder a transfer wrote into, and must not open Transfer over staged edits."""
+    from types import SimpleNamespace
+
+    from PySide6.QtWidgets import QMessageBox
+
+    from mhrise_save_bridge import gui, transfer_gui
+
+    app = QApplication.instance() or QApplication([])
+    shown = []
+    monkeypatch.setattr(QMessageBox, "information", staticmethod(lambda *args, **kwargs: shown.append(args[1])))
+    folder = tmp_path / "save"
+    folder.mkdir()
+    window = gui.MainWindow()
+    reloaded = []
+    monkeypatch.setattr(window, "load_slots", lambda preferred = None: reloaded.append(preferred))
+    opened = []
+
+    def fake_exec(dialog):
+        opened.append(dialog)
+        dialog.installed.append(folder)
+        return 0
+
+    monkeypatch.setattr(transfer_gui.TransferDialog, "exec", fake_exec)
+    monkeypatch.setattr(transfer_gui.TransferDialog, "__init__", lambda self, parent = None, steam_dir = None: (
+        setattr(self, "installed", []) or None
+    ))
+    window.session = SimpleNamespace(dirty = True, directory = folder, slot = 2)
+    window.open_transfer()
+    assert shown == ["Unsaved edits"] and not opened and not reloaded
+    window.session = SimpleNamespace(dirty = False, directory = folder, slot = 2)
+    window.open_transfer()
+    assert opened and reloaded == [2]
+    window.session = SimpleNamespace(dirty = False, directory = tmp_path / "elsewhere", slot = 2)
+    window.open_transfer()
+    assert reloaded == [2]  # a transfer into another folder leaves the open save alone
+    app.processEvents()

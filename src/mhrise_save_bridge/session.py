@@ -6,6 +6,7 @@ reaches the disk until save(). The staged edits are kept as a replayable list, s
 can never leave a half-changed working copy: the session reloads from disk and replays the good ones.
 """
 
+import hashlib
 import re
 import shutil
 
@@ -78,6 +79,7 @@ class EditSession:
     last_backup: Path = None
     last_written: dict = field(default_factory = dict)
     _baseline: dict = field(default_factory = dict)
+    _on_disk: dict = field(default_factory = dict)
     _shapes: dict = field(default_factory = dict)
     _counter: int = 0
     _base_errors: set = field(default_factory = set)
@@ -108,6 +110,7 @@ class EditSession:
         except Exception as error:  # container/stream errors: wrong SteamID shows up as a bad checksum
             raise SessionError(f"cannot read the save: {error}") from error
         self.staged = []
+        self._on_disk = {save.path.name: hashlib.sha256(save.path.read_bytes()).hexdigest() for save in self._files()}
         self._baseline = {save.path.name: edit.flat(entries = save.entries) for save in self._files()}
         self._shapes = {save.path.name: edit.shape(entries = save.entries) for save in self._files()}
         self._base_errors = self._error_messages(
@@ -540,6 +543,12 @@ class EditSession:
         if not changed:
             raise SessionError("the staged edits cancel each other out: nothing to write")
         self.check_before_write()
+        stale = [name for name in changed if hashlib.sha256((self.directory / name).read_bytes()).hexdigest() != self._on_disk.get(name)]
+        if stale:
+            raise SessionError(
+                f"{', '.join(stale)} changed on disk since it was opened (for example by a transfer or the game): "
+                "open the save again before editing, nothing was written",
+            )
         self._counter += 1
         try:
             backup = ops.write_pair(
